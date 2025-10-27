@@ -29,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        $this->configureRateLimit();
         // Sanctum::usePersonalAccessTokenModel(PersonalAccessToken::class);
     }
 
@@ -60,8 +61,8 @@ class AppServiceProvider extends ServiceProvider
 
     protected function configureRateLimit(): void
     {
-        RateLimiter::for('news_api', function (Request $request) {
-            return Limit::perMinute(60)->by(getRequestIP($request));
+        RateLimiter::for('news-api', function (Request $request) { 
+            return Limit::perMinute(60)->by($request->ip());
         });
     }
 }

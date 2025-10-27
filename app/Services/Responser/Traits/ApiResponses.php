@@ -143,4 +143,23 @@ trait ApiResponses
             throw new Exception("The 'resource' property must be defined.");
         }
     }
+
+    /**
+     * @param class-string<\Illuminate\Http\Resources\Json\JsonResource> $jsonResource
+     */
+    public function successWithResourceCollection(string $jsonResource, mixed $data, ?string $message = null, array $additional = []): JsonResource
+    {
+        if (!class_exists($jsonResource)) {
+            throw new \InvalidArgumentException("Resource class '{$jsonResource}' does not exist.");
+        }
+
+        if (!is_subclass_of($jsonResource, JsonResource::class)) {
+            throw new \InvalidArgumentException("Resource class '{$jsonResource}' must extend JsonResource.");
+        }
+
+        return $jsonResource::collection($data)->additional(array_merge([
+                'message' => $message ?? __('Success.'),
+                'success' => true,
+        ], $additional));
+    }
 }

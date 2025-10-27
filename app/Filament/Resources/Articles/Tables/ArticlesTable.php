@@ -2,12 +2,13 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use Filament\Tables\Table;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Table;
+use Filament\Tables\Columns\ImageColumn;
 
 class ArticlesTable
 {
@@ -15,11 +16,9 @@ class ArticlesTable
     {
         return $table
             ->columns([
-                TextColumn::make('source_id')
-                    ->numeric()
+                TextColumn::make('source.name')
                     ->sortable(),
-                TextColumn::make('category_id')
-                    ->numeric()
+                TextColumn::make('category.name')
                     ->sortable(),
                 TextColumn::make('author')
                     ->searchable(),
@@ -43,6 +42,13 @@ class ArticlesTable
             ])
             ->recordActions([
                 EditAction::make(),
+                Action::make('view')
+                    ->label('View')
+                    ->url(fn ($record) => \App\Filament\Pages\NewsArticle::getUrl([
+                        'article' => $record->id
+                    ]))
+                    ->icon('heroicon-o-eye')
+                    ->openUrlInNewTab(),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
